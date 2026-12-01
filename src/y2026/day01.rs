@@ -26,39 +26,31 @@ impl Solution for Day01 {
 
     fn part1(freq_map: &Self::Input<'_>) -> Result<impl Answer> {
         let k = 3;
-        let mut min_heap: BinaryHeap<Reverse<(usize, usize)>> = BinaryHeap::with_capacity(k + 1);
-    
-        for (num, freq) in freq_map {
-            min_heap.push(Reverse((*freq, *num)));
-            if min_heap.len() > k {
-                min_heap.pop();
-            }
-        }
-    
-        let topn: Vec<usize> = min_heap
+        let soln: usize = freq_map
+            .iter()
+            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (&num, &freq)| {
+                acc.push(Reverse((freq, num)));
+                (acc.len() > k).then(|| acc.pop());
+                acc
+            })
             .into_iter()
             .map(|Reverse((_freq, num))| num)
-            .collect();
-
-        Ok(topn.iter().product::<usize>())
+            .product();
+        Ok(soln)
     }
 
     fn part2(freq_map: &Self::Input<'_>) -> Result<impl Answer> {
         let k = 3;
-        let mut min_heap: BinaryHeap<(usize, usize)> = BinaryHeap::with_capacity(k + 1);
-    
-        for (num, freq) in freq_map {
-            min_heap.push((*freq, *num));
-            if min_heap.len() > k {
-                min_heap.pop();
-            }
-        }
-    
-        let topn: Vec<usize> = min_heap
+        let soln: usize = freq_map
+            .iter()
+            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (&num, &freq)| {
+                acc.push((freq, num));
+                (acc.len() > k).then(|| acc.pop());
+                acc
+            })
             .into_iter()
             .map(|(_freq, num)| num)
-            .collect();
-
-        Ok(topn.iter().product::<usize>())
+            .product();
+        Ok(soln)
     }
 }
