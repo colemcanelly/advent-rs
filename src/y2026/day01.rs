@@ -1,56 +1,32 @@
 use elfcode::prelude::*;
-
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use advent::collections::{IntoFrequencyMap, FrequencyMapExt};
 
 pub struct Day01;
 
 impl Solution for Day01 {
-    type Input<'a> = HashMap<usize, usize>;
+    type Input<'a> = Vec<usize>;
 
     fn parse(raw: &str) -> Result<Self::Input<'_>> {
-        let nums: Vec<usize> = raw
-            .lines()
-            .map(|line| line.parse().unwrap())
-            .collect();
-
-        let freq_map = nums
-            .into_iter()
-            .fold(HashMap::new(), |mut acc, n| {
-                *acc.entry(n).or_insert(0) += 1;
-                acc
-            });
-
-        Ok(freq_map)
+        raw.lines()
+            .map(|line| line.parse().map_err(Into::into))
+            .collect()
     }
 
-    fn part1(freq_map: &Self::Input<'_>) -> Result<impl Answer> {
-        let k = 3;
-        let soln: usize = freq_map
-            .iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (&num, &freq)| {
-                acc.push(Reverse((freq, num)));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
+    fn part1(nums: &Self::Input<'_>) -> Result<impl Answer> {
+        Ok(nums
+            .into_frequency_map()
+            .k_most_common(3)
             .into_iter()
-            .map(|Reverse((_freq, num))| num)
-            .product();
-        Ok(soln)
+            .product::<usize>()
+        )
     }
 
-    fn part2(freq_map: &Self::Input<'_>) -> Result<impl Answer> {
-        let k = 3;
-        let soln: usize = freq_map
-            .iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (&num, &freq)| {
-                acc.push((freq, num));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
+    fn part2(nums: &Self::Input<'_>) -> Result<impl Answer> {
+        Ok(nums
+            .into_frequency_map()
+            .k_least_common(3)
             .into_iter()
-            .map(|(_freq, num)| num)
-            .product();
-        Ok(soln)
+            .product::<usize>()
+        )
     }
 }
