@@ -1,28 +1,30 @@
 //! Frequency map utilities
 
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::HashMap;
 use std::hash::Hash;
+use crate::collections::HeapMode;
 
 pub type FrequencyMap<T> = HashMap<T, usize>;
 
-pub trait IntoFrequencyMap<T> {
+pub trait IntoFrequencyMap<T>
+where
+    Self: Sized + IntoIterator<Item = T>,
+    T: Eq + Hash
+{
     /// Build a frequency map from an iterable of items.
     ///
     /// # Example
-    /// ```ignore
+    /// ```
+    /// use advent::collections::IntoFrequencyMap;
+    /// 
     /// let nums = vec![1, 2, 2, 3, 3, 3];
-    /// let freq = frequency_map(nums);
+    /// let freq = nums.into_frequency_map();
     /// assert_eq!(freq[&3], 3);
     /// ```
-    fn into_frequency_map(self) -> FrequencyMap<T>;
-}
-
-impl<I, T> IntoFrequencyMap<T> for I
-where
-    I: IntoIterator<Item = T>,
-    T: Eq + Hash,
-{
+    /// 
+    /// # Time Complexity
+    ///
+    /// *O*(*n*), where *n* is the number of items in the iterator.
     fn into_frequency_map(self) -> FrequencyMap<T> {
         self
             .into_iter()
@@ -33,12 +35,70 @@ where
     }
 }
 
-pub trait FrequencyMapExt<T>: Sized {
+impl<I, T> IntoFrequencyMap<T> for I
+where
+    I: IntoIterator<Item = T>,
+    T: Eq + Hash {}
+
+mod sealed {
+    use std::hash::Hash;
+    use crate::collections::{Heap, HeapMode};
+
+    pub trait GetsKCommonBase<T>
+    where
+        Self: Sized + IntoIterator<Item = (T, Self::Count)>,
+        T: Eq + Ord,
+    {
+        type Count: Ord;
+        fn k_common(self, k: usize, mode: HeapMode) -> Vec<T> {
+            self
+                .into_iter()
+                .fold(Heap::with_capacity(mode, k + 1), |mut acc, (num, freq)| {
+                    acc.push((freq, num));
+                    (acc.len() > k).then(|| acc.pop());
+                    acc
+                })
+                .into_iter()
+                .map(|(_, num)| num)
+                .collect()
+        }
+    }
+
+    impl<T> GetsKCommonBase<T> for super::FrequencyMap<T>
+    where
+        T: Eq + Hash + Ord
+    {
+        type Count = usize;
+    }
+
+
+    impl<'a, T> GetsKCommonBase<&'a T> for &'a super::FrequencyMap<T>
+    where
+        T: Eq + Hash + Ord
+    {
+        type Count =  &'a usize;
+    }
+}
+use sealed::GetsKCommonBase;
+
+pub trait GetsKCommon<T: Eq + Ord>: GetsKCommonBase<T> {
     /// Borrow the top K most common items (requires binding to variable)
-    fn k_most_common(self, k: usize) -> Vec<T>;
-    
+    /// # Time Complexity
+    ///
+    /// *O*(*n* log(*k*)), where *n* is the number of items in the iterator and *k* is the number of top items to retrieve.
+    fn k_most_common(self, k: usize) -> Vec<T> {
+        self.k_common(k, HeapMode::Min)
+    }
+
+
     /// Borrow the top K least common items (requires binding to variable)
-    fn k_least_common(self, k: usize) -> Vec<T>;
+    /// 
+    /// # Time Complexity
+    ///
+    /// *O*(*n* log(*k*)), where *n* is the number of items in the iterator and *k* is the number of bottom items to retrieve.
+    fn k_least_common(self, k: usize) -> Vec<T> {
+        self.k_common(k, HeapMode::Max)
+    }
     
     fn most_common(self) -> Option<T> {
         self.k_most_common(1).into_iter().next()
@@ -49,68 +109,10 @@ pub trait FrequencyMapExt<T>: Sized {
     }
 }
 
-impl<T> FrequencyMapExt<T> for FrequencyMap<T>
+impl<T, M> GetsKCommon<T> for M
 where
-    T: Eq + Hash + Ord + Clone,
-{
-    fn k_most_common(self, k: usize) -> Vec<T> {
-        self
-            .into_iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (num, freq)| {
-                acc.push(Reverse((freq, num)));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
-            .into_iter()
-            .map(|Reverse((_, num))| num)
-            .collect()
-    }
-
-    fn k_least_common(self, k: usize) -> Vec<T> {
-        self
-            .into_iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (num, freq)| {
-                acc.push((freq, num));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
-            .into_iter()
-            .map(|(_, num)| num)
-            .collect()
-    }
-}
-
-
-impl<'a, T> FrequencyMapExt<&'a T> for &'a FrequencyMap<T>
-where
-    T: Eq + Hash + Ord + Clone,
-{
-    fn k_most_common(self, k: usize) -> Vec<&'a T> {
-        self
-            .iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (num, freq)| {
-                acc.push(Reverse((freq, num)));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
-            .into_iter()
-            .map(|Reverse((_, num))| num)
-            .collect()
-    }
-
-    fn k_least_common(self, k: usize) -> Vec<&'a T> {
-        self
-            .iter()
-            .fold(BinaryHeap::with_capacity(k + 1), |mut acc, (num, freq)| {
-                acc.push((freq, num));
-                (acc.len() > k).then(|| acc.pop());
-                acc
-            })
-            .into_iter()
-            .map(|(_, num)| num)
-            .collect()
-    }
-}
+    T: Eq + Hash + Ord,
+    M: GetsKCommonBase<T> {}
 
 
 #[cfg(test)]
@@ -145,7 +147,10 @@ mod tests {
         let bottom_2 = freq_map.k_least_common(2);
         
         assert_eq!(top_2.len(), 2);
+        assert!(top_2.contains(&&3));
+        assert!(top_2.contains(&&2));
         assert_eq!(bottom_2.len(), 2);
+        assert!(bottom_2.contains(&&1));
+        assert!(bottom_2.contains(&&2));
     }
-
 }

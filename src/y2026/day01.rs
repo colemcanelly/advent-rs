@@ -1,5 +1,5 @@
 use elfcode::prelude::*;
-use advent::collections::{IntoFrequencyMap, FrequencyMapExt};
+use advent::collections::{IntoFrequencyMap, GetsKCommon};
 
 pub struct Day01;
 
