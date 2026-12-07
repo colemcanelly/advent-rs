@@ -1,0 +1,25 @@
+[[submission]]
+part = 1
+answer = "7327"
+at = "2026-12-05T22:39:17.720660155Z"
+verdict = "too_low"
+retry_after = "2026-12-05T22:40:17.720660155Z"
+
+[[submission]]
+part = 1
+answer = "7550"
+at = "2026-12-05T22:49:56.356146003Z"
+verdict = "too_low"
+retry_after = "2026-12-05T22:50:56.356146003Z"
+
+[[submission]]
+part = 1
+answer = "7843"
+at = "2026-12-06T22:31:55.359821215Z"
+verdict = "correct"
+
+[[submission]]
+part = 2
+answer = "1581"
+at = "2026-12-07T15:30:32.489428563Z"
+verdict = "correct"
