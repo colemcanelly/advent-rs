@@ -6,4 +6,4 @@ pub mod collections;
 pub mod arithmetic;
 // pub mod parsing;
 pub mod geometry;
-// pub mod graph;
+pub mod graph;
