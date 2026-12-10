@@ -123,3 +123,56 @@ mod implementation {
         T: Eq + Hash
     {}
 }
+
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::{Sequence, WildcardSequence};
+
+    #[test]
+    fn repeating_sequence() {
+        let sequence = [1, 2, 3, 1, 2, 3];
+
+        assert!(sequence.is_periodic(3));
+        assert!(!sequence.is_periodic(2));
+        assert_eq!(sequence.minimum_period(), 3);
+    }
+
+    #[test]
+    fn partial_repetition() {
+        let sequence = [1, 2, 1, 2, 1];
+
+        assert!(sequence.is_periodic(2));
+        assert_eq!(sequence.minimum_period(), 2);
+        assert_eq!([1, 2, 3].minimum_period(), 3);
+    }
+
+    #[test]
+    fn wildcards_match_without_hiding_conflicts() {
+        let sequence = [Some(1), None, Some(1), Some(2), None, Some(2)];
+
+        assert!(sequence.is_periodic_with_wildcard(2));
+        assert!(!sequence.is_periodic_with_wildcard(1));
+        assert!(!sequence.is_periodic(2));
+        assert_eq!(sequence.minimum_period_with_wildcard(), 2);
+    }
+
+    #[test]
+    fn empty_and_constant_sequences_have_period_one() {
+        for sequence in [&[][..], &[7][..], &[7, 7, 7][..]] {
+            assert!(sequence.is_periodic(1));
+            assert_eq!(sequence.minimum_period(), 1);
+        }
+
+        for sequence in [
+            &[][..],
+            &[None, None][..],
+            &[None, Some(7), None, Some(7)][..],
+        ] {
+            assert!(sequence.is_periodic_with_wildcard(1));
+            assert_eq!(sequence.minimum_period_with_wildcard(), 1);
+        }
+    }
+}
