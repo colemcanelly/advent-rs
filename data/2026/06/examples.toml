@@ -1,0 +1,18 @@
+# Examples from the puzzle text. Each one becomes a test in `cargo test`.
+#
+# Give every example the answer for part1, part2 or both. An answer is text
+# or a whole number. Keep inputs in ''' literal strings so whitespace stays
+# exactly as written.
+#
+[[example]]
+input = '''
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+'''
+part1 = 6
+part2 = "12,22"

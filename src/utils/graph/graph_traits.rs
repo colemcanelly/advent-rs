@@ -1,5 +1,6 @@
 use std::hash::Hash;
 use super::BreadthFirstIter;
+use super::GridCoordinateIter;
 
 
 pub trait GraphTraversal: Sized {
@@ -16,7 +17,19 @@ pub trait GraphTraversal: Sized {
     ///
     /// Starts with `(start, 0)` and visits each node at most once. Depth is the
     /// shortest distance from `start`, measured in edges.
-    fn bft_iter<'g>(&'g self, start: Self::Node) -> BreadthFirstIter<'g, Self> {
+    fn bft_iter(&self, start: Self::Node) -> BreadthFirstIter<'_, Self> {
         BreadthFirstIter::new(self, start)
+    }
+}
+
+/// A graph with a rectangular lattice layout with orthogonal adjacency.
+pub trait RectangularGraph: GraphTraversal {
+
+    /// Returns the corner nodes of the graph.
+    fn get_corners(&self) -> impl Iterator<Item = Self::Node>;
+
+    /// Returns an iterator over the graph's nodes and their grid coordinates.
+    fn grid_coord_iter(&self) -> GridCoordinateIter<'_, Self> {
+        GridCoordinateIter::new(self)
     }
 }

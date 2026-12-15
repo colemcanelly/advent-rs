@@ -8,7 +8,13 @@
 
 
 mod bfs;
-mod graph;
+mod grid_coordinates;
+mod rectangular;
+mod graph_traits;
+mod adjacency_list;
 
-pub use graph::GraphTraversal;
 pub use bfs::BreadthFirstIter;
+pub use grid_coordinates::GridCoordinateIter;
+pub use graph_traits::{GraphTraversal, RectangularGraph};
+pub use adjacency_list::AdjacencyList;
+pub use rectangular::RectangularAdjacencyList;
