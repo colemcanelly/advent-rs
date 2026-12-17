@@ -11,7 +11,7 @@ where
 {
     graph: &'g G,
     queue: VecDeque<(G::Node, usize)>,
-    visited: HashSet<G::Node>,
+    known: HashSet<G::Node>,
 }
 
 impl<'g, G> BreadthFirstIter<'g, G>
@@ -20,15 +20,15 @@ where
 {
     pub fn new(graph: &'g G, start: G::Node) -> Self {
         let mut queue = VecDeque::new();
-        let mut visited = HashSet::new();
+        let mut known = HashSet::new();
 
-        visited.insert(start.clone());
+        known.insert(start.clone());
         queue.push_back((start, 0));
 
         Self {
             graph,
             queue,
-            visited,
+            known,
         }
     }
 }
@@ -45,7 +45,7 @@ where
         self
             .graph
             .get_neighbors(current.clone())
-            .filter(|adj| self.visited.insert(adj.clone()))
+            .filter(|adj| self.known.insert(adj.clone()))
             .for_each(|adj| self.queue.push_back((adj, depth + 1)));
 
         Some((current, depth))

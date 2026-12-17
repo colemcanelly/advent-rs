@@ -37,7 +37,7 @@ impl Solution for Day05 {
 
     fn part1(graph: &Self::Input<'_>) -> Result<impl Answer> {
         let sum: u32 = graph
-            .bft_iter(0)
+            .bft_iter_with_depth(0)
             .take_while(|(_, d)| *d <= 3)
             .map(|(n, _)| n)
             .sum();
@@ -46,10 +46,7 @@ impl Solution for Day05 {
     }
 
     fn part2(graph: &Self::Input<'_>) -> Result<impl Answer> {
-        let sum: u32 = graph
-            .bft_iter(0)
-            .map(|(n, _)| n)
-            .sum();
+        let sum: u32 = graph.bft_iter(0).sum();
 
         Ok(sum)
     }

@@ -1,3 +1,6 @@
+use std::fmt::Display;
+use num_complex::Complex;
+
 use crate::geometry::kdtree::KdPoint;
 
 
@@ -35,6 +38,31 @@ impl Point {
     }
 }
 
+impl From<Complex<i32>> for Point {
+    fn from(value: Complex<i32>) -> Self {
+        Self(value.re, value.im)
+    }
+}
+
+impl From<Complex<f64>> for Point {
+    fn from(value: Complex<f64>) -> Self {
+        Self(value.re.round() as i32, value.im.round() as i32)
+    }
+}
+
+impl Into<Complex<i32>> for Point {
+    fn into(self) -> Complex<i32> {
+        Complex::new(self.0, self.1)
+    }
+}
+
+impl Display for Point {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let Point(x, y) = self;
+        write!(f, "{x},{y}")
+    }
+}
+
 
 impl KdPoint<2> for Point {
     type Scalar = i32;
@@ -64,5 +92,13 @@ impl Vector {
 
     pub fn translate_point(&self, point: &Point) -> Point {
         Point::new(point.0 + self.0, point.1 + self.1)
+    }
+
+    pub fn scale(&self, factor: i32) -> Self {
+        Self(self.0 * factor, self.1 * factor)
+    }
+
+    pub fn descale(&self, factor: i32) -> Self {
+        Self(self.0 / factor, self.1 / factor)
     }
 }

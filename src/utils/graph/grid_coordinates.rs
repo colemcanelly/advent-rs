@@ -20,7 +20,7 @@ where
 
         Self {
             graph,
-            bfs: graph.bft_iter(corner),
+            bfs: graph.bft_iter_with_depth(corner),
             coords: HashMap::new(),
             occupied: HashSet::new(),
         }

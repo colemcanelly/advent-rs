@@ -1,5 +1,7 @@
 use std::hash::Hash;
+
 use super::BreadthFirstIter;
+use super::DepthFirstIter;
 use super::GridCoordinateIter;
 
 
@@ -13,12 +15,33 @@ pub trait GraphTraversal: Sized {
     fn get_neighbors(&self, node: Self::Node) -> impl Iterator<Item = Self::Node>;
 
 
-    /// Traverses reachable nodes breadth-first, yielding `(node, depth)` pairs.
+    /// Traverses reachable nodes breadth-first, yielding `node` names.
     ///
     /// Starts with `(start, 0)` and visits each node at most once. Depth is the
     /// shortest distance from `start`, measured in edges.
-    fn bft_iter(&self, start: Self::Node) -> BreadthFirstIter<'_, Self> {
+    fn bft_iter(&self, start: Self::Node) -> impl Iterator<Item = Self::Node>  {
+        DepthFirstIter::new(self, start).map(|(node, _)| node)
+
+    }
+
+    /// Traverses reachable nodes breadth-first, yielding `(node, depth)` pairs.
+    ///
+    /// Starts with `(start, 0)` and visits each node at most once. Depth is not garunteed
+    /// to be the shortest distance from `start`, measured in edges.
+    fn bft_iter_with_depth(&self, start: Self::Node) -> BreadthFirstIter<'_, Self> {
         BreadthFirstIter::new(self, start)
+    }
+
+    fn dft_iter(&self, start: Self::Node) -> impl Iterator<Item = Self::Node> {
+        DepthFirstIter::new(self, start).map(|(node, _)| node)
+    }
+
+    /// Traverses reachable nodes depth-first, yielding `(node, depth)` pairs.
+    ///
+    /// Starts with `(start, 0)` and visits each node at most once. Depth is not garunteed
+    /// to be the shortest distance from `start`, measured in edges.
+    fn dft_iter_with_depth(&self, start: Self::Node) -> impl Iterator<Item = (Self::Node, usize)> {
+        DepthFirstIter::new(self, start)
     }
 }
 

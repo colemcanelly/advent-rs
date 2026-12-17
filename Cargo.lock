@@ -10,6 +10,7 @@ dependencies = [
  "elfcode-build",
  "itertools",
  "nalgebra",
+ "num-complex",
  "num-traits",
 ]
 
